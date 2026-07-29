@@ -1,0 +1,19 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.user {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.muted {
+  font-size: 14px;
+  color: var(--muted-foreground);
+}

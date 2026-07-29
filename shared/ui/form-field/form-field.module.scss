@@ -1,0 +1,64 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.fields {
+  gap: 0;
+
+  :global([data-slot="field"]) {
+    gap: 0;
+  }
+
+  :global([data-slot="field-label"]) {
+    margin-top: 8px;
+  }
+
+  :global([data-slot="field"]:first-child [data-slot="field-label"]) {
+    margin-top: 0;
+  }
+}
+
+.errorSlot {
+  min-height: 16px;
+  margin-top: 2px;
+}
+
+.fieldError {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--destructive);
+}
+
+.formError {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--destructive);
+}
+
+.submit {
+  margin-top: 12px;
+  height: 40px;
+}
+
+.footer {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted-foreground);
+}
+
+.link {
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--foreground);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  margin-top: 12px;
+}

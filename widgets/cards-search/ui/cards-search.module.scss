@@ -1,0 +1,23 @@
+@use "../../../shared/styles/variables" as *;
+
+.form {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 12px;
+
+  @include sm {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.input {
+  height: 48px;
+  flex: 1;
+}
+
+.button {
+  height: 48px;
+  flex-shrink: 0;
+}

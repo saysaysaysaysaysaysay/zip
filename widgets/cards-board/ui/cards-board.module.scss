@@ -1,0 +1,41 @@
+@use "../../../shared/styles/variables" as *;
+
+.board {
+  display: flex;
+  width: 100%;
+  max-width: 1280px;
+  flex-direction: column;
+  gap: $spacing-8;
+  margin: 0 auto;
+  padding: $spacing-10 $spacing-6;
+}
+
+.title {
+  margin: 0 0 $spacing-6;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--foreground);
+}
+
+.empty {
+  margin: 0;
+  padding: 64px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: $spacing-4;
+
+  @include sm {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
