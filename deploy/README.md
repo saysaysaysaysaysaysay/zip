@@ -6,38 +6,35 @@ Nginx принимает запросы на `:80` и проксирует их 
 ## Структура на сервере
 
 ```text
-/var/www/zip/          # git clone этого репозитория
-  deploy/
-    docker-compose.yml
-    .env
-    deploy.sh
-    nginx/
+/var/www/deploy/
+  frontend/          # git clone zip (у тебя уже есть)
+    deploy/
+      docker-compose.yml
+      .env
+      deploy.sh
+      nginx/
+  backend/           # шаг 2 — zip-backend
 ```
 
 ## Первичная настройка (один раз)
 
 ```bash
-# Остановить старый деплой, если был
-cd /var/www/deploy 2>/dev/null && docker compose down || true
+# Остановить старый стек, если поднимался
+cd /var/www/deploy && docker compose down || true
 systemctl stop nginx
 systemctl disable nginx
 
-# Клонировать frontend
-mkdir -p /var/www
-cd /var/www
-git clone git@github.com:saysaysaysaysaysaysay/zip.git
+# Подтянуть новые deploy-файлы во frontend
+cd /var/www/deploy/frontend && git pull origin main
 
 # Env
-cp /var/www/zip/deploy/.env.example /var/www/zip/deploy/.env
-nano /var/www/zip/deploy/.env
+cp /var/www/deploy/frontend/deploy/.env.example /var/www/deploy/frontend/deploy/.env
+nano /var/www/deploy/frontend/deploy/.env
 
-chmod +x /var/www/zip/deploy/deploy.sh
-
-# Docker
-curl -fsSL https://get.docker.com | sh
+chmod +x /var/www/deploy/frontend/deploy/deploy.sh
 
 # Первый запуск
-/var/www/zip/deploy/deploy.sh
+/var/www/deploy/frontend/deploy/deploy.sh
 ```
 
 ## GitHub Secrets (репозиторий zip)
@@ -51,7 +48,7 @@ curl -fsSL https://get.docker.com | sh
 
 ```bash
 curl -I http://localhost
-docker compose -f /var/www/zip/deploy/docker-compose.yml ps
+docker compose -f /var/www/deploy/frontend/deploy/docker-compose.yml ps
 ```
 
 Сайт: `http://IP_СЕРВЕРА`
