@@ -4,6 +4,7 @@ const listingsApiUrl =
   process.env.LISTINGS_API_URL?.replace(/\/$/, "") ?? "http://localhost:3003";
 
 const nextConfig: NextConfig = {
+  output: "standalone",
   async rewrites() {
     return [
       {
