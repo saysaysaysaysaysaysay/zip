@@ -2,12 +2,14 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-RUN corepack enable
+ENV CI=true
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 
 ARG NEXT_PUBLIC_BETTER_AUTH_URL
 ENV NEXT_PUBLIC_BETTER_AUTH_URL=$NEXT_PUBLIC_BETTER_AUTH_URL
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
 RUN pnpm install --frozen-lockfile
 
 COPY . .
@@ -18,14 +20,15 @@ FROM node:24-alpine AS runner
 
 WORKDIR /app
 
-RUN corepack enable
-
+ENV CI=true
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV NODE_ENV=production
 
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 nextjs
 
-COPY package.json pnpm-lock.yaml ./
+COPY package.json pnpm-lock.yaml .npmrc ./
+RUN corepack enable && corepack prepare pnpm@10.28.0 --activate
 RUN pnpm install --frozen-lockfile --prod && pnpm add prisma@6.19.3
 
 COPY --from=builder /app/prisma ./prisma
