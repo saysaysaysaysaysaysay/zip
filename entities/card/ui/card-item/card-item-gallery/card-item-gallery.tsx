@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { getListingPhotoUrl } from "@/entities/listing";
 import { cn } from "@/lib/utils";
 
-import styles from "./card-item.module.scss";
+import styles from "./card-item-gallery.module.scss";
 
 const MAX_PREVIEW_PHOTOS = 5;
 const ZONE_WIDTH = 1 / MAX_PREVIEW_PHOTOS;

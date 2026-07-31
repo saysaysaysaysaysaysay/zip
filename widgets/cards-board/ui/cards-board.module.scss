@@ -10,6 +10,18 @@
   padding: $spacing-10 $spacing-6;
 }
 
+.boardEmbedded {
+  max-width: none;
+  margin: 0;
+  padding: $spacing-6;
+
+  .grid {
+    @include lg {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+}
+
 .title {
   margin: 0 0 $spacing-6;
   font-size: 30px;
@@ -26,6 +38,18 @@
   color: var(--text-muted);
 }
 
+.loading {
+  display: flex;
+  min-height: calc(100vh - 80px);
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.loadingEmbedded {
+  min-height: 240px;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -36,6 +60,6 @@
   }
 
   @include lg {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
   }
 }

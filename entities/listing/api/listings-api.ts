@@ -1,4 +1,4 @@
-import { apiClient } from "@/shared/api";
+import { apiClient, ApiError } from "@/shared/api";
 
 import {
   createListingPayloadSchema,
@@ -7,17 +7,38 @@ import {
   type CreateListingPayload,
   type Listing,
 } from "../model/listing.schema";
+import type { ListingsQuery } from "./listings.keys";
 
-export async function getListings(): Promise<Listing[]> {
-  const { data } = await apiClient.get<unknown>("listings");
+export async function getListings(
+  query: ListingsQuery = {},
+): Promise<Listing[]> {
+  const params: Record<string, string | boolean> = {};
+
+  if (query.mine) {
+    params.mine = true;
+  }
+
+  if (query.authorUserId) {
+    params.authorUserId = query.authorUserId;
+  }
+
+  const { data } = await apiClient.get<unknown>("listings", { params });
 
   return listingsSchema.parse(data);
 }
 
 export async function getListingById(id: string): Promise<Listing | null> {
-  const listings = await getListings();
+  try {
+    const { data } = await apiClient.get<unknown>(`listings/${id}`);
 
-  return listings.find((listing) => listing.id === id) ?? null;
+    return listingSchema.parse(data);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      return null;
+    }
+
+    throw error;
+  }
 }
 
 export async function createListing(
@@ -36,13 +57,21 @@ export async function uploadListingPhoto(
   const formData = new FormData();
   formData.append("file", photo);
 
-  await apiClient.post(`listings/${listingId}/photos`, formData);
+  await apiClient.post(`listings/${listingId}/photos`, formData, {
+    params: { applyWatermark: true },
+  });
 }
 
 export async function createListingWithPhotos(
-  payload: CreateListingPayload & { photos: File[] },
+  payload: CreateListingPayload & {
+    photos: File[];
+  },
 ): Promise<Listing> {
-  const listing = await createListing(payload);
+  const listing = await createListing({
+    title: payload.title,
+    description: payload.description,
+    price: payload.price,
+  });
 
   await Promise.all(
     payload.photos.map((photo) => uploadListingPhoto(listing.id, photo)),

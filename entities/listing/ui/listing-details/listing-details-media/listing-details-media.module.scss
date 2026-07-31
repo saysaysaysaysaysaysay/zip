@@ -1,0 +1,137 @@
+@use "../../../../../shared/styles/variables" as *;
+
+.media {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.carousel {
+  position: relative;
+  width: 100%;
+  max-height: 480px;
+  aspect-ratio: 4 / 3;
+  background: var(--muted);
+  border-radius: 12px;
+  overflow: hidden;
+
+  :global([data-slot="carousel-content"]) {
+    height: 100%;
+  }
+}
+
+.carouselContent {
+  height: 100%;
+  margin-left: 0;
+}
+
+.carouselItem {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  padding-left: 0;
+  background: var(--muted);
+}
+
+.image {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.placeholder {
+  display: flex;
+  width: 100%;
+  min-height: 240px;
+  align-items: center;
+  justify-content: center;
+  background: var(--muted);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+.navButton {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 45%));
+  }
+
+  &:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--background) 28%, transparent);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.navPrev {
+  left: 0;
+}
+
+.navNext {
+  right: 0;
+}
+
+.thumbs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.thumbButton {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  opacity: 0.65;
+  overflow: hidden;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.thumbButtonActive {
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.thumbImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@include lg {
+  .carousel {
+    max-height: 520px;
+    aspect-ratio: 4 / 3;
+  }
+}

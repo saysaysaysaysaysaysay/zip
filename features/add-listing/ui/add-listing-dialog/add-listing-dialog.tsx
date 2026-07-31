@@ -1,5 +1,7 @@
 "use client";
 
+import { useCallback, useRef } from "react";
+
 import {
   Dialog,
   DialogContent,
@@ -25,13 +27,32 @@ export function AddListingDialog({
   onSubmit,
   submitError,
 }: AddListingDialogProps) {
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+
   const handleSubmit = async (values: AddListingValues) => {
     await onSubmit(values);
   };
 
+  const scrollToBottom = useCallback(() => {
+    const node = scrollAreaRef.current;
+
+    if (!node) {
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        node.scrollTo({
+          top: node.scrollHeight,
+          behavior: "smooth",
+        });
+      });
+    });
+  }, []);
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog open={open} onOpenChange={onOpenChange} disablePointerDismissal>
+      <DialogContent className={styles.dialog}>
         <DialogHeader>
           <DialogTitle>Новое объявление</DialogTitle>
           <DialogDescription>
@@ -39,8 +60,12 @@ export function AddListingDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className={styles.content}>
-          <AddListingForm onSubmit={handleSubmit} submitError={submitError} />
+        <div ref={scrollAreaRef} className={styles.scrollArea}>
+          <AddListingForm
+            onSubmit={handleSubmit}
+            submitError={submitError}
+            onPhotosAdded={scrollToBottom}
+          />
         </div>
       </DialogContent>
     </Dialog>

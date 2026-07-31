@@ -1,0 +1,15 @@
+---
+description: Ядро проекта ZIP — язык, FSD, git, границы репо
+alwaysApply: true
+---
+
+# ZIP — ядро
+
+- Отвечай пользователю **на русском**.
+- Коммиты, push, PR — только если пользователь явно попросил.
+- Frontend (`zip`) и backend (`zip-backend`) — разные репо; бизнес-данные (listings, favorites, photos) живут в Nest/TypeORM, не в Prisma.
+- Prisma в `zip` — только Better Auth.
+- FSD: `app` → `widgets` → `features` → `entities` → `shared`. Не импортировать верхний слой из нижнего (entity ❌→ feature, feature ❌→ widget).
+- В `entities` / `features` / `widgets` стили — CSS modules; не пиши utility-tailwind в JSX этих слоёв.
+- После login/logout обновляй серверный UI через `router.refresh()`.
+- Не коммить `.env`, секреты, `.next`.

@@ -1,0 +1,39 @@
+---
+description: Frontend FSD, UI, auth в шапке, BFF
+globs: app/**/*.{ts,tsx,scss},entities/**/*.{ts,tsx,scss},features/**/*.{ts,tsx,scss},widgets/**/*.{ts,tsx,scss},shared/**/*.{ts,tsx,scss}
+alwaysApply: false
+---
+
+# Frontend conventions
+
+## UI
+
+- Примитивы — из `@/components/ui` (shadcn). Новые — через `pnpm dlx shadcn@latest add …` / MCP shadcn.
+- Стили слоя — рядом `*.module.scss` + CSS variables (`--foreground`, `--muted`, …).
+
+## Auth в хедере
+
+```tsx
+// ✅ Server Component читает сессию
+const session = await auth.api.getSession({ headers: await headers() });
+<AppHeaderAuth user={session?.user ?? null} />
+
+// ❌ Не так: клиентский isPending → мигание аватара
+const { data, isPending } = authClient.useSession();
+if (isPending) return <span>...</span>;
+```
+
+## BFF (`app/api`)
+
+- Прокси на Nest через `getSourceApiClient()`.
+- Ошибки: `resolveApiError` / `ApiError`, без копипасты разбора `error.response`.
+- Для multipart + флаги (watermark) — дублируй важные флаги в **query**, не только в FormData.
+
+## Данные
+
+- Хуки entity: `useQuery` / `useMutation` + keys (`listingKeys`, `favoriteKeys`).
+- Избранное на `/favorites`: список карточек pinned при загрузке; снятие лайка не убирает карточку до refresh.
+
+- Использовать деструктуризацию где это уместно
+- Старться избегать пропсдриллинга, вместо этого использовать tanstack query как асинхронный стейт менеджер
+

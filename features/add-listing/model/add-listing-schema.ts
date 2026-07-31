@@ -18,6 +18,10 @@ const photoFileSchema = z.custom<File>(
 export const addListingSchema = z.object({
   title: z.string().trim().min(1, "Введите название"),
   description: z.string().trim().min(1, "Введите описание"),
+  price: z.coerce
+    .number({ error: "Укажите цену" })
+    .int("Цена должна быть целым числом")
+    .positive("Укажите цену больше 0"),
   photos: z
     .array(photoFileSchema)
     .min(1, "Добавьте хотя бы одно фото")

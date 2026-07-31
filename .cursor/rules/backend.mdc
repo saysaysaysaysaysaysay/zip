@@ -1,0 +1,15 @@
+---
+description: Напоминание — backend в соседнем репо zip-backend
+alwaysApply: false
+---
+
+# Backend рядом
+
+Код Nest лежит в `../zip-backend` (не в этом git-дереве).
+
+При задачах про API listings / favorites / watermark / uploads:
+
+1. Править файлы в `zip-backend`.
+2. Либо открыть multi-root workspace с обоими репо, либо добавить туда свой `AGENTS.md` / `.cursor/rules`.
+
+Кратко: TypeORM + `synchronize`, watermark через query `applyWatermark`, user — read-only из Better Auth.

@@ -1,4 +1,15 @@
-.content {
-  display: flex;
-  flex-direction: column;
+.dialog {
+  width: 100%;
+  max-width: 800px;
+}
+
+:global([data-slot="dialog-content"]).dialog {
+  max-width: 800px;
+}
+
+.scrollArea {
+  max-height: min(65vh, calc(100dvh - 12rem));
+  margin-inline: -16px;
+  padding-inline: 16px;
+  overflow-y: auto;
 }

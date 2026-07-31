@@ -7,7 +7,7 @@ import { listingKeys } from "../api/listings.keys";
 
 export function useListings() {
   return useQuery({
-    queryKey: listingKeys.all,
-    queryFn: getListings,
+    queryKey: listingKeys.list(),
+    queryFn: () => getListings(),
   });
 }

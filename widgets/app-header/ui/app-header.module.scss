@@ -6,7 +6,7 @@
   max-width: 1280px;
   margin: 0 auto;
   padding: 16px 24px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: none;
   background: var(--background);
 }
 
@@ -20,5 +20,5 @@
 .controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }

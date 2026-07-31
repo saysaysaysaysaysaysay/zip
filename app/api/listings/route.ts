@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { NextResponse } from "next/server";
 
 import {
@@ -5,69 +6,75 @@ import {
   listingSchema,
   listingsSchema,
 } from "@/entities/listing";
-import { getSourceApiClient } from "@/shared/api";
+import { auth } from "@/lib/auth";
+import { getSourceApiClient, resolveApiError } from "@/shared/api";
 
-function getErrorMessage(error: unknown) {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "response" in error &&
-    typeof error.response === "object" &&
-    error.response !== null &&
-    "data" in error.response &&
-    typeof error.response.data === "object" &&
-    error.response.data !== null &&
-    "message" in error.response.data
-  ) {
-    const message = error.response.data.message;
-
-    if (typeof message === "string") {
-      return message;
-    }
-
-    if (Array.isArray(message)) {
-      return message.join(", ");
-    }
-  }
-
-  return "Не удалось выполнить запрос";
-}
-
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const { data } = await getSourceApiClient().get<unknown>("listings");
+    const url = new URL(request.url);
+    const mine = url.searchParams.get("mine") === "true";
+    const authorUserIdParam = url.searchParams.get("authorUserId")?.trim();
+
+    const params: { authorUserId?: string } = {};
+
+    if (mine) {
+      const session = await auth.api.getSession({
+        headers: await headers(),
+      });
+
+      if (!session?.user) {
+        return NextResponse.json(
+          { error: "Нужно войти в аккаунт" },
+          { status: 401 },
+        );
+      }
+
+      params.authorUserId = session.user.id;
+    } else if (authorUserIdParam) {
+      params.authorUserId = authorUserIdParam;
+    }
+
+    const { data } = await getSourceApiClient().get<unknown>("listings", {
+      params,
+    });
 
     return NextResponse.json(listingsSchema.parse(data));
   } catch (error) {
     console.error("[GET /api/listings]", error);
 
-    return NextResponse.json(
-      { error: "Не удалось загрузить объявления" },
-      { status: 502 },
+    const { message, status } = resolveApiError(
+      error,
+      "Не удалось загрузить объявления",
     );
+
+    return NextResponse.json({ error: message }, { status });
   }
 }
 
 export async function POST(request: Request) {
   try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session?.user) {
+      return NextResponse.json(
+        { error: "Нужно войти в аккаунт" },
+        { status: 401 },
+      );
+    }
+
     const body = createListingPayloadSchema.parse(await request.json());
-    const { data } = await getSourceApiClient().post<unknown>("listings", body);
+    const { data } = await getSourceApiClient().post<unknown>("listings", {
+      ...body,
+      authorUserId: session.user.id,
+    });
 
     return NextResponse.json(listingSchema.parse(data), { status: 201 });
   } catch (error) {
     console.error("[POST /api/listings]", error);
 
-    const message = getErrorMessage(error);
-    const status =
-      typeof error === "object" &&
-      error !== null &&
-      "response" in error &&
-      typeof error.response === "object" &&
-      error.response !== null &&
-      "status" in error.response &&
-      typeof error.response.status === "number"
-        ? error.response.status
-        : 502;
+    const { message, status } = resolveApiError(error);
 
     return NextResponse.json({ error: message }, { status });
   }

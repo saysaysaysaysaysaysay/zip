@@ -8,7 +8,7 @@ import { listingKeys } from "../api/listings.keys";
 type CreateListingInput = {
   title: string;
   description: string;
-  authorName: string;
+  price: number;
   photos: File[];
 };
 

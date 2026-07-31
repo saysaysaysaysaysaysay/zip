@@ -1,8 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRef } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef } from "react";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
@@ -21,13 +21,16 @@ import styles from "./add-listing-form.module.scss";
 type AddListingFormProps = {
   onSubmit: (values: AddListingValues) => Promise<void>;
   submitError?: string | null;
+  onPhotosAdded?: () => void;
 };
 
 export function AddListingForm({
   onSubmit,
   submitError,
+  onPhotosAdded,
 }: AddListingFormProps) {
   const photoRotationsRef = useRef<number[]>([]);
+  const previousPhotosCountRef = useRef(0);
   const {
     register,
     control,
@@ -35,22 +38,36 @@ export function AddListingForm({
     reset,
     formState: { errors, isSubmitting },
   } = useForm<AddListingValues>({
-    resolver: zodResolver(addListingSchema),
+    resolver: zodResolver(addListingSchema) as Resolver<AddListingValues>,
     defaultValues: {
       title: "",
       description: "",
+      price: undefined,
       photos: [],
     },
   });
 
+  const photos = useWatch({ control, name: "photos" });
+
+  useEffect(() => {
+    const photosCount = photos?.length ?? 0;
+
+    if (photosCount > previousPhotosCountRef.current) {
+      onPhotosAdded?.();
+    }
+
+    previousPhotosCountRef.current = photosCount;
+  }, [photos, onPhotosAdded]);
+
   const handleFormSubmit = async (values: AddListingValues) => {
-    const photos = await applyPhotoRotations(
+    const nextPhotos = await applyPhotoRotations(
       values.photos,
       photoRotationsRef.current,
     );
 
-    await onSubmit({ ...values, photos });
+    await onSubmit({ ...values, photos: nextPhotos });
     photoRotationsRef.current = [];
+    previousPhotosCountRef.current = 0;
     reset();
   };
 
@@ -71,6 +88,22 @@ export function AddListingForm({
             {...register("title")}
           />
           <FieldErrorSlot message={errors.title?.message} />
+        </Field>
+
+        <Field data-invalid={!!errors.price}>
+          <FieldLabel htmlFor="listing-price">Цена, ₽</FieldLabel>
+          <Input
+            id="listing-price"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            step={1}
+            placeholder="0"
+            autoComplete="off"
+            aria-invalid={!!errors.price}
+            {...register("price")}
+          />
+          <FieldErrorSlot message={errors.price?.message} />
         </Field>
 
         <Field data-invalid={!!errors.description}>

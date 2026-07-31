@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { useCreateListing } from "@/entities/listing";
 import { AuthDialog } from "@/features/auth";
 import { authClient } from "@/lib/auth-client";
+import { ApiError } from "@/shared/api";
+import { Plus } from "lucide-react";
 
 import type { AddListingValues } from "../../model/add-listing-schema";
 import { AddListingDialog } from "../add-listing-dialog/add-listing-dialog";
@@ -15,19 +17,8 @@ type AddListingButtonProps = {
 };
 
 function getSubmitErrorMessage(error: unknown) {
-  if (
-    typeof error === "object" &&
-    error !== null &&
-    "response" in error &&
-    typeof error.response === "object" &&
-    error.response !== null &&
-    "data" in error.response &&
-    typeof error.response.data === "object" &&
-    error.response.data !== null
-  ) {
-    const data = error.response.data as { error?: string; message?: string };
-
-    return data.error ?? data.message ?? "Не удалось добавить объявление";
+  if (error instanceof ApiError) {
+    return error.message;
   }
 
   if (error instanceof Error) {
@@ -63,8 +54,8 @@ export function AddListingButton({ onSubmit }: AddListingButtonProps) {
   };
 
   const handleSubmit = async (values: AddListingValues) => {
-    if (!session?.user?.name) {
-      setSubmitError("Не удалось определить имя автора");
+    if (!session?.user) {
+      setSubmitError("Нужно войти в аккаунт");
       return;
     }
 
@@ -74,7 +65,7 @@ export function AddListingButton({ onSubmit }: AddListingButtonProps) {
       await createListing.mutateAsync({
         title: values.title,
         description: values.description,
-        authorName: session.user.name,
+        price: values.price,
         photos: values.photos,
       });
 
@@ -93,6 +84,7 @@ export function AddListingButton({ onSubmit }: AddListingButtonProps) {
         disabled={isPending || createListing.isPending}
         onClick={handleClick}
       >
+        <Plus />
         Добавить объявление
       </Button>
 

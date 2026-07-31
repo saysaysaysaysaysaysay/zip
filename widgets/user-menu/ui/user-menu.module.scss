@@ -1,0 +1,50 @@
+.trigger {
+  display: inline-flex;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  }
+}
+
+.avatar {
+  cursor: pointer;
+}
+
+.content {
+  min-width: 220px;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 6px;
+}
+
+.labelName {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--foreground);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.labelEmail {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item {
+  cursor: pointer;
+}
