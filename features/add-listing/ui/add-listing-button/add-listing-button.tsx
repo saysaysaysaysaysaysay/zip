@@ -66,6 +66,8 @@ export function AddListingButton({ onSubmit }: AddListingButtonProps) {
         title: values.title,
         description: values.description,
         price: values.price,
+        categorySlug: values.categorySlug,
+        subcategorySlug: values.subcategorySlug,
         photos: values.photos,
       });
 

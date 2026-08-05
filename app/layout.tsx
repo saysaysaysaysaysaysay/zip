@@ -6,6 +6,8 @@ import styles from "./layout.module.scss";
 import { cn } from "@/lib/utils";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { ThemeProvider } from "@/shared/providers/theme-provider";
+import { AppFooter } from "@/widgets/app-footer";
+
 
 const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
@@ -37,9 +39,13 @@ export default function RootLayout({
     >
       <body className={styles.body}>
         <ThemeProvider>
-          <QueryProvider>{children}</QueryProvider>
+          <QueryProvider>
+            <div className={styles.content}>{children}</div>
+            <AppFooter />
+          </QueryProvider>
         </ThemeProvider>
       </body>
+
     </html>
   );
 }

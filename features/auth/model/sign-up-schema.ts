@@ -8,10 +8,15 @@ export const signUpSchema = z
       .string()
       .min(8, "Пароль должен быть не короче 8 символов"),
     confirmPassword: z.string().min(1, "Повторите пароль"),
+    acceptedPersonalData: z.boolean(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     message: "Пароли не совпадают",
     path: ["confirmPassword"],
+  })
+  .refine((data) => data.acceptedPersonalData, {
+    message: "Необходимо дать согласие на обработку персональных данных",
+    path: ["acceptedPersonalData"],
   });
 
 export type SignUpFormValues = z.infer<typeof signUpSchema>;

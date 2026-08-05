@@ -1,8 +1,14 @@
+@use "../../../shared/styles/variables" as *;
+
 .main {
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
   padding: 8px 24px 48px;
+}
+
+.breadcrumb {
+  margin: 0 0 12px;
 }
 
 .title {
@@ -17,4 +23,51 @@
   margin: 12px 0 0;
   font-size: 14px;
   color: var(--text-muted);
+}
+
+.subGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+
+  @include sm {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @include lg {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+}
+
+.subTile {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  padding: 12px 14px;
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  background: var(--muted);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background: color-mix(in srgb, var(--muted) 70%, var(--foreground) 6%);
+    border-color: color-mix(in srgb, var(--foreground) 14%, transparent);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+  }
 }

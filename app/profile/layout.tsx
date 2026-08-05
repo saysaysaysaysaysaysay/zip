@@ -20,7 +20,9 @@ export default async function ProfileLayout({ children }: ProfileLayoutProps) {
       <div className={styles.stickyTop}>
         <AppHeader />
       </div>
-      <ProfileShell user={session?.user ?? null}>{children}</ProfileShell>
+      <ProfileShell user={session?.user ?? null} variant="own">
+        {children}
+      </ProfileShell>
     </div>
   );
 }

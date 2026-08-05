@@ -9,8 +9,9 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { getListingById, ListingDetails } from "@/entities/listing";
+import { getListingById } from "@/entities/listing";
 import { AppHeader } from "@/widgets/app-header";
+import { ListingPanel } from "@/widgets/listing-panel";
 
 import styles from "./page.module.scss";
 
@@ -46,7 +47,7 @@ export default async function ListingPage({ params }: ListingPageProps) {
           </BreadcrumbList>
         </Breadcrumb>
 
-        <ListingDetails listing={listing} />
+        <ListingPanel listing={listing} />
       </main>
     </div>
   );

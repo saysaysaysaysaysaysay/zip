@@ -3,13 +3,15 @@
 import { useEffect, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
-import { CardItem } from "@/entities/card";
 import { useFavoriteIds } from "@/entities/favorite";
 import {
+  ListingCard,
   useListings,
   useMyListings,
+  useUserListings,
   type Listing,
 } from "@/entities/listing";
+import { FavoriteButton } from "@/features/toggle-favorite";
 import { authClient } from "@/lib/auth-client";
 
 import styles from "./cards-board.module.scss";
@@ -17,6 +19,7 @@ import styles from "./cards-board.module.scss";
 type CardsBoardProps = {
   onlyFavorites?: boolean;
   onlyMine?: boolean;
+  authorUserId?: string;
   embedded?: boolean;
 };
 
@@ -34,7 +37,11 @@ function CardsGrid({ listings }: { listings: Listing[] }) {
   return (
     <section className={styles.grid}>
       {listings.map((listing) => (
-        <CardItem key={listing.id} listing={listing} />
+        <ListingCard
+          key={listing.id}
+          listing={listing}
+          action={<FavoriteButton listingId={listing.id} />}
+        />
       ))}
     </section>
   );
@@ -157,9 +164,48 @@ function MyListingsCardsBoard({ embedded }: { embedded?: boolean }) {
   );
 }
 
+function AuthorListingsCardsBoard({
+  authorUserId,
+  embedded,
+}: {
+  authorUserId: string;
+  embedded?: boolean;
+}) {
+  const {
+    data: listings = [],
+    isPending: isListingsPending,
+    isError: isListingsError,
+  } = useUserListings(authorUserId);
+
+  if (isListingsPending) {
+    return (
+      <div className={loadingClassName(embedded)}>
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (isListingsError) {
+    return (
+      <p className={styles.empty}>Не удалось загрузить объявления.</p>
+    );
+  }
+
+  return (
+    <div className={boardClassName(embedded)}>
+      {listings.length === 0 ? (
+        <p className={styles.empty}>У пользователя пока нет объявлений.</p>
+      ) : (
+        <CardsGrid listings={listings} />
+      )}
+    </div>
+  );
+}
+
 export function CardsBoard({
   onlyFavorites = false,
   onlyMine = false,
+  authorUserId,
   embedded = false,
 }: CardsBoardProps) {
   const {
@@ -174,6 +220,15 @@ export function CardsBoard({
 
   if (onlyMine) {
     return <MyListingsCardsBoard embedded={embedded} />;
+  }
+
+  if (authorUserId) {
+    return (
+      <AuthorListingsCardsBoard
+        authorUserId={authorUserId}
+        embedded={embedded}
+      />
+    );
   }
 
   if (isListingsPending) {

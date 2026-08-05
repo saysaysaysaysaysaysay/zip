@@ -1,0 +1,43 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 20px;
+}
+
+.stars {
+  flex-shrink: 0;
+}
+
+.countButton,
+.countMuted {
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.countButton {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 0.82;
+    outline: none;
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--ring);
+    border-radius: 4px;
+  }
+}
+
+.countMuted {
+  color: var(--text-muted);
+}

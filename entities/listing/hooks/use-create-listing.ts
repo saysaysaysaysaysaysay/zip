@@ -9,6 +9,8 @@ type CreateListingInput = {
   title: string;
   description: string;
   price: number;
+  categorySlug: string;
+  subcategorySlug: string;
   photos: File[];
 };
 

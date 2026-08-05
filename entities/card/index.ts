@@ -1,1 +1,0 @@
-export { CardItem } from "./ui/card-item/card-item";

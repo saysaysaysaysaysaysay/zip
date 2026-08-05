@@ -1,9 +1,11 @@
 "use client";
 
 import { useForm } from "@tanstack/react-form";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { authClient } from "@/lib/auth-client";
@@ -28,6 +30,7 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
       email: "",
       password: "",
       confirmPassword: "",
+      acceptedPersonalData: false,
     },
     validators: {
       onSubmit: signUpSchema,
@@ -186,6 +189,63 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
                   placeholder="Повторите пароль"
                   autoComplete="new-password"
                 />
+                <FieldErrorSlot
+                  isInvalid={isInvalid}
+                  errors={field.state.meta.errors}
+                />
+              </Field>
+            );
+          }}
+        />
+
+        <form.Field
+          name="acceptedPersonalData"
+          children={(field) => {
+            const isInvalid =
+              field.state.meta.isTouched && !field.state.meta.isValid;
+
+            return (
+              <Field data-invalid={isInvalid}>
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id={field.name}
+                    checked={field.state.value}
+                    onCheckedChange={(checked) =>
+                      field.handleChange(checked === true)
+                    }
+                    onBlur={field.handleBlur}
+                    aria-invalid={isInvalid}
+                  />
+                  <label
+                    htmlFor={field.name}
+                    className="text-sm leading-snug text-muted-foreground"
+                  >
+                    Принимаю{" "}
+                    <Link
+                      href="/terms"
+                      className="text-foreground underline underline-offset-4"
+                      target="_blank"
+                    >
+                      условия использования
+                    </Link>
+                    , даю{" "}
+                    <Link
+                      href="/consent"
+                      className="text-foreground underline underline-offset-4"
+                      target="_blank"
+                    >
+                      согласие на обработку персональных данных
+                    </Link>{" "}
+                    и ознакомлен(а) с{" "}
+                    <Link
+                      href="/privacy"
+                      className="text-foreground underline underline-offset-4"
+                      target="_blank"
+                    >
+                      политикой конфиденциальности
+                    </Link>
+                  </label>
+                </div>
                 <FieldErrorSlot
                   isInvalid={isInvalid}
                   errors={field.state.meta.errors}

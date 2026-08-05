@@ -1,0 +1,25 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--surface-border);
+}
+
+.label {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.ratingDisabled {
+  pointer-events: none;
+  opacity: 0.55;
+}

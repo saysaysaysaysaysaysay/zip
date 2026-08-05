@@ -1,7 +1,8 @@
 "use client";
 
 import { HeaderAuth } from "@/features/auth";
-import { UserMenu } from "@/widgets/user-menu";
+
+import { UserMenu } from "./user-menu";
 
 type AppHeaderAuthUser = {
   name?: string | null;

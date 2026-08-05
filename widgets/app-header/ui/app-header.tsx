@@ -2,13 +2,13 @@ import Link from "next/link";
 import { headers } from "next/headers";
 
 import { AddListingButton } from "@/features/add-listing";
-import { HeaderFavorites } from "@/features/toggle-favorite";
 import { ThemeToggle } from "@/features/toggle-theme";
 import { auth } from "@/lib/auth";
 
 import { AppHeaderAuth } from "./app-header-auth";
+import { HeaderFavorites } from "./header-favorites";
+import { MyListingsButton } from "./my-listings-button";
 import styles from "./app-header.module.scss";
-import { MyListingsButton } from "@/features/my-listing";
 
 export async function AppHeader() {
   const session = await auth.api.getSession({

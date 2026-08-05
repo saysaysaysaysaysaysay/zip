@@ -71,6 +71,8 @@ export async function createListingWithPhotos(
     title: payload.title,
     description: payload.description,
     price: payload.price,
+    categorySlug: payload.categorySlug,
+    subcategorySlug: payload.subcategorySlug,
   });
 
   await Promise.all(

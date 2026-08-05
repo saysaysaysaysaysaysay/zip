@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { AppHeader } from "@/widgets/app-header";
 import { CardsSearch } from "@/widgets/cards-search";
+import { CategoriesMenu } from "@/widgets/categories-menu";
 
 import styles from "./layout.module.scss";
 
@@ -15,7 +16,10 @@ export default function BrowseLayout({ children }: BrowseLayoutProps) {
       <div className={styles.stickyTop}>
         <AppHeader />
         <div className={styles.search}>
-          <CardsSearch />
+          <div className={styles.searchRow}>
+            <CategoriesMenu />
+            <CardsSearch />
+          </div>
         </div>
       </div>
       {children}

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { ListingDetailsMedia } from "./listing-details-media/listing-details-media";
 import { formatListingPrice } from "../../lib/format-listing-price";
 import type { Listing } from "../../model/listing.schema";
@@ -6,17 +8,10 @@ import styles from "./listing-details.module.scss";
 
 type ListingDetailsProps = {
   listing: Listing;
+  aside?: ReactNode;
 };
 
-function formatListingDate(value: string) {
-  return new Intl.DateTimeFormat("ru-RU", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(value));
-}
-
-export function ListingDetails({ listing }: ListingDetailsProps) {
+export function ListingDetails({ listing, aside }: ListingDetailsProps) {
   const title = listing.title.trim() || "Без названия";
 
   return (
@@ -33,13 +28,7 @@ export function ListingDetails({ listing }: ListingDetailsProps) {
           </section>
         </div>
 
-        <aside className={styles.sellerCol}>
-          <p className={styles.sellerLabel}>Продавец</p>
-          <p className={styles.sellerName}>{listing.authorName}</p>
-          <p className={styles.sellerDate}>
-            Опубликовано {formatListingDate(listing.createdAt)}
-          </p>
-        </aside>
+        {aside ? <div className={styles.sellerCol}>{aside}</div> : null}
       </div>
     </article>
   );

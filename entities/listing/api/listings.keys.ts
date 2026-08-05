@@ -8,4 +8,6 @@ export const listingKeys = {
   list: (query: ListingsQuery = {}) =>
     [...listingKeys.all, "list", query] as const,
   mine: () => listingKeys.list({ mine: true }),
+  byAuthor: (authorUserId: string) =>
+    listingKeys.list({ authorUserId }),
 };
