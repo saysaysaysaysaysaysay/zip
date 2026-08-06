@@ -17,6 +17,12 @@
   }
 }
 
+.sidebarDesktopOnly {
+  @include mobile-only {
+    display: none;
+  }
+}
+
 .identity {
   display: flex;
   flex-direction: column;

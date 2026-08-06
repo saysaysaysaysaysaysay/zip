@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ListingDetailsMedia } from "./listing-details-media/listing-details-media";
+import { ListingViews } from "./listing-views/listing-views";
 import { formatListingPrice } from "../../lib/format-listing-price";
 import type { Listing } from "../../model/listing.schema";
 
@@ -25,6 +26,7 @@ export function ListingDetails({ listing, aside }: ListingDetailsProps) {
           <ListingDetailsMedia photoUrls={listing.photoUrls} title={title} />
           <section>
             <p className={styles.description}>{listing.description}</p>
+            <ListingViews listingId={listing.id} count={listing.viewsCount} />
           </section>
         </div>
 

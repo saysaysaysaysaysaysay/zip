@@ -1,5 +1,6 @@
 export const PROFILE_ROUTES = {
-  listings: "/profile",
+  account: "/profile",
+  listings: "/profile/listings",
   favorites: "/profile/favorites",
 } as const;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Spinner } from "@/components/ui/spinner";
 import { useFavoriteIds } from "@/entities/favorite";
@@ -8,6 +8,7 @@ import {
   ListingCard,
   useListings,
   useMyListings,
+  useRecordListingViews,
   useUserListings,
   type Listing,
 } from "@/entities/listing";
@@ -20,6 +21,9 @@ type CardsBoardProps = {
   onlyFavorites?: boolean;
   onlyMine?: boolean;
   authorUserId?: string;
+  categorySlug?: string;
+  subcategorySlug?: string;
+  q?: string;
   embedded?: boolean;
 };
 
@@ -33,7 +37,15 @@ function loadingClassName(embedded?: boolean) {
     : styles.loading;
 }
 
+function flattenPages(
+  pages: Array<{ items: Listing[] }> | undefined,
+): Listing[] {
+  return pages?.flatMap((page) => page.items) ?? [];
+}
+
 function CardsGrid({ listings }: { listings: Listing[] }) {
+  useRecordListingViews(listings.map((listing) => listing.id));
+
   return (
     <section className={styles.grid}>
       {listings.map((listing) => (
@@ -47,13 +59,55 @@ function CardsGrid({ listings }: { listings: Listing[] }) {
   );
 }
 
+function LoadMoreSentinel({
+  hasNextPage,
+  isFetchingNextPage,
+  fetchNextPage,
+}: {
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => void;
+}) {
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+
+    if (!node || !hasNextPage) {
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+
+        if (entry?.isIntersecting && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "200px 0px" },
+    );
+
+    observer.observe(node);
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
+  if (!hasNextPage && !isFetchingNextPage) {
+    return null;
+  }
+
+  return (
+    <div ref={sentinelRef} className={styles.sentinel}>
+      {isFetchingNextPage ? <Spinner /> : null}
+    </div>
+  );
+}
+
 function FavoritesCardsBoard({ embedded }: { embedded?: boolean }) {
   const { data: session, isPending: isSessionPending } = authClient.useSession();
-  const {
-    data: listings = [],
-    isPending: isListingsPending,
-    isError: isListingsError,
-  } = useListings();
   const {
     data: favorites,
     isPending: isFavoritesPending,
@@ -71,6 +125,15 @@ function FavoritesCardsBoard({ embedded }: { embedded?: boolean }) {
     setPinnedFavoriteIds(favorites.listingIds);
   }, [favorites, pinnedFavoriteIds]);
 
+  const favoriteIds = pinnedFavoriteIds ?? [];
+  const {
+    data,
+    isPending: isListingsPending,
+    isError: isListingsError,
+  } = useListings({
+    ids: favoriteIds,
+  });
+
   if (isSessionPending) {
     return (
       <div className={loadingClassName(embedded)}>
@@ -87,7 +150,7 @@ function FavoritesCardsBoard({ embedded }: { embedded?: boolean }) {
     );
   }
 
-  if (isListingsPending || isFavoritesPending || pinnedFavoriteIds === null) {
+  if (isFavoritesPending || pinnedFavoriteIds === null) {
     return (
       <div className={loadingClassName(embedded)}>
         <Spinner />
@@ -95,12 +158,28 @@ function FavoritesCardsBoard({ embedded }: { embedded?: boolean }) {
     );
   }
 
-  if (isListingsError || isFavoritesError) {
+  if (favoriteIds.length === 0) {
+    return (
+      <div className={boardClassName(embedded)}>
+        <p className={styles.empty}>В избранном пока ничего нет.</p>
+      </div>
+    );
+  }
+
+  if (isListingsPending) {
+    return (
+      <div className={loadingClassName(embedded)}>
+        <Spinner />
+      </div>
+    );
+  }
+
+  if (isFavoritesError || isListingsError) {
     return <p className={styles.empty}>Не удалось загрузить избранное.</p>;
   }
 
-  const pinnedIds = new Set(pinnedFavoriteIds);
-  const favoriteListings = listings.filter((listing) =>
+  const pinnedIds = new Set(favoriteIds);
+  const favoriteListings = flattenPages(data?.pages).filter((listing) =>
     pinnedIds.has(listing.id),
   );
 
@@ -118,9 +197,12 @@ function FavoritesCardsBoard({ embedded }: { embedded?: boolean }) {
 function MyListingsCardsBoard({ embedded }: { embedded?: boolean }) {
   const { data: session, isPending: isSessionPending } = authClient.useSession();
   const {
-    data: listings = [],
+    data,
     isPending: isListingsPending,
     isError: isListingsError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   } = useMyListings();
 
   if (isSessionPending) {
@@ -153,12 +235,23 @@ function MyListingsCardsBoard({ embedded }: { embedded?: boolean }) {
     );
   }
 
+  const listings = flattenPages(data?.pages);
+
   return (
     <div className={boardClassName(embedded)}>
       {listings.length === 0 ? (
         <p className={styles.empty}>У вас пока нет объявлений.</p>
       ) : (
-        <CardsGrid listings={listings} />
+        <>
+          <CardsGrid listings={listings} />
+          <LoadMoreSentinel
+            hasNextPage={Boolean(hasNextPage)}
+            isFetchingNextPage={isFetchingNextPage}
+            fetchNextPage={() => {
+              void fetchNextPage();
+            }}
+          />
+        </>
       )}
     </div>
   );
@@ -172,9 +265,12 @@ function AuthorListingsCardsBoard({
   embedded?: boolean;
 }) {
   const {
-    data: listings = [],
+    data,
     isPending: isListingsPending,
     isError: isListingsError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
   } = useUserListings(authorUserId);
 
   if (isListingsPending) {
@@ -191,12 +287,23 @@ function AuthorListingsCardsBoard({
     );
   }
 
+  const listings = flattenPages(data?.pages);
+
   return (
     <div className={boardClassName(embedded)}>
       {listings.length === 0 ? (
         <p className={styles.empty}>У пользователя пока нет объявлений.</p>
       ) : (
-        <CardsGrid listings={listings} />
+        <>
+          <CardsGrid listings={listings} />
+          <LoadMoreSentinel
+            hasNextPage={Boolean(hasNextPage)}
+            isFetchingNextPage={isFetchingNextPage}
+            fetchNextPage={() => {
+              void fetchNextPage();
+            }}
+          />
+        </>
       )}
     </div>
   );
@@ -206,13 +313,29 @@ export function CardsBoard({
   onlyFavorites = false,
   onlyMine = false,
   authorUserId,
+  categorySlug,
+  subcategorySlug,
+  q,
   embedded = false,
 }: CardsBoardProps) {
+  const searchQuery = q?.trim();
+
+  const listingsQuery = searchQuery
+    ? { q: searchQuery }
+    : subcategorySlug
+      ? { subcategorySlug }
+      : categorySlug
+        ? { categorySlug }
+        : {};
+
   const {
-    data: listings = [],
+    data,
     isPending: isListingsPending,
     isError: isListingsError,
-  } = useListings();
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  } = useListings(listingsQuery);
 
   if (onlyFavorites) {
     return <FavoritesCardsBoard embedded={embedded} />;
@@ -243,12 +366,27 @@ export function CardsBoard({
     return <p className={styles.empty}>Не удалось загрузить объявления.</p>;
   }
 
+  const listings = flattenPages(data?.pages);
+
   return (
     <div className={boardClassName(embedded)}>
       {listings.length === 0 ? (
-        <p className={styles.empty}>Пока нет объявлений.</p>
+        <p className={styles.empty}>
+          {searchQuery
+            ? `По запросу «${searchQuery}» ничего не найдено.`
+            : "Пока нет объявлений."}
+        </p>
       ) : (
-        <CardsGrid listings={listings} />
+        <>
+          <CardsGrid listings={listings} />
+          <LoadMoreSentinel
+            hasNextPage={Boolean(hasNextPage)}
+            isFetchingNextPage={isFetchingNextPage}
+            fetchNextPage={() => {
+              void fetchNextPage();
+            }}
+          />
+        </>
       )}
     </div>
   );

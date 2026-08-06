@@ -26,7 +26,7 @@ export function ListingSeller({ userId, name, image }: ListingSellerProps) {
   const initials = displayName.charAt(0).toUpperCase();
   const profileHref =
     session?.user?.id === userId
-      ? PROFILE_ROUTES.listings
+      ? PROFILE_ROUTES.account
       : getUserProfilePath(userId);
 
   return (

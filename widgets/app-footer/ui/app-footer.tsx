@@ -5,6 +5,7 @@ import styles from "./app-footer.module.scss";
 const legalLinks = [
   { href: "/terms", label: "Условия использования" },
   { href: "/privacy", label: "Политика конфиденциальности" },
+  { href: "/cookies", label: "Политика cookie" },
   { href: "/consent", label: "Согласие на обработку персональных данных" },
 ] as const;
 

@@ -1,0 +1,62 @@
+@use "../../../shared/styles/variables" as *;
+
+.root {
+  position: fixed;
+  z-index: 45;
+  right: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  pointer-events: none;
+
+  @include mobile-only {
+    bottom: calc(#{$mobile-nav-height} + 10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  @include desktop-up {
+    right: 24px;
+    bottom: 24px;
+    left: auto;
+    width: min(440px, calc(100vw - 48px));
+  }
+}
+
+.alert {
+  pointer-events: auto;
+  padding: 14px 16px !important;
+  box-shadow: 0 12px 40px rgb(15 23 42 / 16%);
+  border-color: var(--border);
+  background: var(--card);
+}
+
+.title {
+  margin-bottom: 4px;
+  font-size: 15px;
+}
+
+.description {
+  grid-column: 1 / -1;
+
+  @include desktop-up {
+    grid-column: auto;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.link {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  grid-column: 1 / -1;
+  margin-top: 10px;
+}

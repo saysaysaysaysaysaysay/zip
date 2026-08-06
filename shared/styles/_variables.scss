@@ -1,4 +1,5 @@
 $breakpoint-sm: 640px;
+$breakpoint-mobile: 700px;
 $breakpoint-lg: 1024px;
 
 $radius-lg: 16px;
@@ -9,6 +10,8 @@ $spacing-6: 24px;
 $spacing-8: 32px;
 $spacing-10: 40px;
 
+$mobile-nav-height: 64px;
+
 @mixin sm {
   @media (min-width: $breakpoint-sm) {
     @content;
@@ -17,6 +20,20 @@ $spacing-10: 40px;
 
 @mixin lg {
   @media (min-width: $breakpoint-lg) {
+    @content;
+  }
+}
+
+/** Смартфоны 320–700 */
+@mixin mobile-only {
+  @media (max-width: $breakpoint-mobile) {
+    @content;
+  }
+}
+
+/** Планшеты и десктоп */
+@mixin desktop-up {
+  @media (min-width: ($breakpoint-mobile + 1)) {
     @content;
   }
 }

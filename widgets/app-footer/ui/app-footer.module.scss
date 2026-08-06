@@ -1,8 +1,14 @@
+@use "../../../shared/styles/variables" as *;
+
 .footer {
   margin-top: auto;
   width: 100%;
   border-top: 1px solid var(--border);
   background: var(--background);
+
+  @include mobile-only {
+    display: none;
+  }
 }
 
 .inner {

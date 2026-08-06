@@ -13,7 +13,7 @@ type FavoriteButtonProps = {
 };
 
 export function FavoriteButton({ listingId }: FavoriteButtonProps) {
-  const { data: session, isPending: isSessionPending } = authClient.useSession();
+  const { data: session } = authClient.useSession();
   const { data: favorites } = useFavoriteIds();
   const toggleFavorite = useToggleFavorite();
   const [authOpen, setAuthOpen] = useState(false);
@@ -45,7 +45,7 @@ export function FavoriteButton({ listingId }: FavoriteButtonProps) {
         type="button"
         className={`${styles.button} ${isFavorite ? styles.buttonActive : ""}`}
         onClick={handleClick}
-        disabled={isSessionPending || isToggling}
+        disabled={isToggling}
         aria-label={isFavorite ? "Убрать из избранного" : "Добавить в избранное"}
         aria-pressed={isFavorite}
       >

@@ -5,19 +5,28 @@
   width: 100%;
   max-width: 1280px;
   flex-direction: column;
-  gap: $spacing-8;
+  gap: $spacing-6;
   margin: 0 auto;
-  padding: $spacing-10 $spacing-6;
+  padding: 8px 12px 16px;
+
+  @include desktop-up {
+    gap: $spacing-8;
+    padding: $spacing-6;
+  }
 }
 
 .boardEmbedded {
   max-width: none;
   margin: 0;
-  padding: $spacing-6;
+  padding: 12px;
+
+  @include desktop-up {
+    padding: 12px 0;
+  }
 
   .grid {
     @include lg {
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
     }
   }
 }
@@ -52,14 +61,22 @@
 
 .grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: $spacing-4;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 
-  @include sm {
-    grid-template-columns: repeat(2, 1fr);
+  @include desktop-up {
+    gap: $spacing-4;
   }
 
   @include lg {
     grid-template-columns: repeat(4, 1fr);
   }
+}
+
+.sentinel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: $spacing-4 0;
 }

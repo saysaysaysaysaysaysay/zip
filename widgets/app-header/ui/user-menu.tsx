@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Heart, LogOut, Package } from "lucide-react";
+import { Heart, LogOut, Package, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -51,7 +51,7 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
 
       <DropdownMenuContent align="end" className={styles.content}>
         <DropdownMenuGroup>
-          <Link href={PROFILE_ROUTES.listings}>
+          <Link href={PROFILE_ROUTES.account}>
             <DropdownMenuLabel className={styles.label}>
               <span className={styles.labelName}>{name || "Пользователь"}</span>
               {email ? <span className={styles.labelEmail}>{email}</span> : null}
@@ -60,6 +60,13 @@ export function UserMenu({ name, email, image }: UserMenuProps) {
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
+          <DropdownMenuItem
+            className={styles.item}
+            render={<Link href={PROFILE_ROUTES.account} />}
+          >
+            <UserRound />
+            Профиль
+          </DropdownMenuItem>
           <DropdownMenuItem
             className={styles.item}
             render={<Link href={PROFILE_ROUTES.listings} />}

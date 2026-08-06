@@ -3,16 +3,21 @@ import { apiClient, ApiError } from "@/shared/api";
 import {
   createListingPayloadSchema,
   listingSchema,
-  listingsSchema,
+  listingsPageSchema,
+  listingViewsBatchResultSchema,
   type CreateListingPayload,
   type Listing,
+  type ListingViewsBatchResult,
+  type ListingsPage,
 } from "../model/listing.schema";
 import type { ListingsQuery } from "./listings.keys";
 
+export type { ListingViewsBatchResult };
+
 export async function getListings(
   query: ListingsQuery = {},
-): Promise<Listing[]> {
-  const params: Record<string, string | boolean> = {};
+): Promise<ListingsPage> {
+  const params: Record<string, string | boolean | number> = {};
 
   if (query.mine) {
     params.mine = true;
@@ -22,9 +27,33 @@ export async function getListings(
     params.authorUserId = query.authorUserId;
   }
 
+  if (query.categorySlug) {
+    params.categorySlug = query.categorySlug;
+  }
+
+  if (query.subcategorySlug) {
+    params.subcategorySlug = query.subcategorySlug;
+  }
+
+  if (query.ids && query.ids.length > 0) {
+    params.ids = query.ids.join(",");
+  }
+
+  if (query.q) {
+    params.q = query.q;
+  }
+
+  if (query.cursor) {
+    params.cursor = query.cursor;
+  }
+
+  if (query.limit) {
+    params.limit = query.limit;
+  }
+
   const { data } = await apiClient.get<unknown>("listings", { params });
 
-  return listingsSchema.parse(data);
+  return listingsPageSchema.parse(data);
 }
 
 export async function getListingById(id: string): Promise<Listing | null> {
@@ -39,6 +68,14 @@ export async function getListingById(id: string): Promise<Listing | null> {
 
     throw error;
   }
+}
+
+export async function recordListingViews(
+  ids: string[],
+): Promise<ListingViewsBatchResult> {
+  const { data } = await apiClient.post<unknown>("listings/views", { ids });
+
+  return listingViewsBatchResultSchema.parse(data);
 }
 
 export async function createListing(
@@ -79,7 +116,5 @@ export async function createListingWithPhotos(
     payload.photos.map((photo) => uploadListingPhoto(listing.id, photo)),
   );
 
-  const listings = await getListings();
-
-  return listings.find((item) => item.id === listing.id) ?? listing;
+  return (await getListingById(listing.id)) ?? listing;
 }

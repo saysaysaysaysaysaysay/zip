@@ -1,4 +1,29 @@
+@use "../../shared/styles/variables" as *;
+
 .content {
   flex: 1;
   width: 100%;
+}
+
+.searchMeta {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 8px 12px 0;
+
+  @include desktop-up {
+    padding: 8px 24px 0;
+  }
+}
+
+.searchTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+
+  @include desktop-up {
+    font-size: 24px;
+  }
 }

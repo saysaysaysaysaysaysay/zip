@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Heart, LogOut, Package } from "lucide-react";
+import { Heart, LogOut, Package, UserRound } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { UserRating, useUserRating } from "@/entities/user-rating";
@@ -26,10 +26,18 @@ type ProfileSidebarProps = {
 
 const NAV_ITEMS = [
   {
+    href: PROFILE_ROUTES.account,
+    label: "Профиль",
+    icon: UserRound,
+    match: (pathname: string) => pathname === PROFILE_ROUTES.account,
+  },
+  {
     href: PROFILE_ROUTES.listings,
     label: "Мои объявления",
     icon: Package,
-    match: (pathname: string) => pathname === PROFILE_ROUTES.listings,
+    match: (pathname: string) =>
+      pathname === PROFILE_ROUTES.listings ||
+      pathname.startsWith(`${PROFILE_ROUTES.listings}/`),
   },
   {
     href: PROFILE_ROUTES.favorites,
@@ -64,7 +72,9 @@ export function ProfileSidebar({
   };
 
   return (
-    <aside className={styles.sidebar}>
+    <aside
+      className={`${styles.sidebar} ${isOwn ? styles.sidebarDesktopOnly : ""}`}
+    >
       <div className={styles.identity}>
         <Avatar className={styles.avatar}>
           <AvatarImage

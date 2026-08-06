@@ -1,6 +1,6 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
-import { listingKeys, listingsSchema } from "@/entities/listing";
+import { listingKeys, listingsPageSchema } from "@/entities/listing";
 import { getQueryClient } from "@/shared/lib/get-query-client";
 import { getSourceApiClient } from "@/shared/api";
 import { CardsBoard } from "@/widgets/cards-board";
@@ -15,15 +15,19 @@ export default async function UserProfilePage({
   const { userId } = await params;
   const queryClient = getQueryClient();
 
-  await queryClient.prefetchQuery({
+  await queryClient.prefetchInfiniteQuery({
     queryKey: listingKeys.byAuthor(userId),
-    queryFn: async () => {
+    queryFn: async ({ pageParam }) => {
       const { data } = await getSourceApiClient().get<unknown>("listings", {
-        params: { authorUserId: userId },
+        params: {
+          authorUserId: userId,
+          cursor: pageParam,
+        },
       });
 
-      return listingsSchema.parse(data);
+      return listingsPageSchema.parse(data);
     },
+    initialPageParam: undefined as string | undefined,
   });
 
   return (

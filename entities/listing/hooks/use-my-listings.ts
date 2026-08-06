@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
 import { authClient } from "@/lib/auth-client";
 
@@ -11,9 +11,15 @@ export function useMyListings() {
   const { data: session, isPending: isSessionPending } = authClient.useSession();
   const isAuthenticated = Boolean(session?.user);
 
-  return useQuery({
+  return useInfiniteQuery({
     queryKey: listingKeys.mine(),
-    queryFn: () => getListings({ mine: true }),
+    queryFn: ({ pageParam }) =>
+      getListings({
+        mine: true,
+        cursor: pageParam,
+      }),
+    initialPageParam: undefined as string | undefined,
+    getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     enabled: !isSessionPending && isAuthenticated,
   });
 }

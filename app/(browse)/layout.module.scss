@@ -13,9 +13,18 @@
   z-index: 20;
   width: 100%;
   background: var(--background);
-  animation: sticky-top-shadow linear both;
-  animation-timeline: scroll();
-  animation-range: 0 1px;
+
+  @include desktop-up {
+    animation: sticky-top-shadow linear both;
+    animation-timeline: scroll();
+    animation-range: 0 1px;
+
+    &:has([data-open="true"]) {
+      z-index: 50;
+      animation: none;
+      box-shadow: none;
+    }
+  }
 }
 
 @keyframes sticky-top-shadow {
@@ -32,8 +41,12 @@
   width: 100%;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 24px 16px;
+  padding: 12px 12px 10px;
   background: var(--background);
+
+  @include desktop-up {
+    padding: 24px 24px 16px;
+  }
 }
 
 .searchRow {
@@ -42,9 +55,18 @@
   flex-direction: column;
   gap: 12px;
 
-  @include sm {
+  @include desktop-up {
     flex-direction: row;
     align-items: center;
     gap: 10px;
+  }
+}
+
+.categoriesDesktop {
+  display: none;
+
+  @include desktop-up {
+    display: block;
+    flex-shrink: 0;
   }
 }

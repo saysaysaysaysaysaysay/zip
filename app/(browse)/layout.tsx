@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Suspense } from "react";
 
 import { AppHeader } from "@/widgets/app-header";
 import { CardsSearch } from "@/widgets/cards-search";
@@ -17,8 +18,12 @@ export default function BrowseLayout({ children }: BrowseLayoutProps) {
         <AppHeader />
         <div className={styles.search}>
           <div className={styles.searchRow}>
-            <CategoriesMenu />
-            <CardsSearch />
+            <div className={styles.categoriesDesktop}>
+              <CategoriesMenu />
+            </div>
+            <Suspense fallback={null}>
+              <CardsSearch />
+            </Suspense>
           </div>
         </div>
       </div>

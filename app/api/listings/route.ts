@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import {
   createListingPayloadSchema,
   listingSchema,
-  listingsSchema,
+  listingsPageSchema,
 } from "@/entities/listing";
 import { auth } from "@/lib/auth";
 import { getSourceApiClient, resolveApiError } from "@/shared/api";
@@ -15,7 +15,15 @@ export async function GET(request: Request) {
     const mine = url.searchParams.get("mine") === "true";
     const authorUserIdParam = url.searchParams.get("authorUserId")?.trim();
 
-    const params: { authorUserId?: string } = {};
+    const params: {
+      authorUserId?: string;
+      categorySlug?: string;
+      subcategorySlug?: string;
+      cursor?: string;
+      limit?: string;
+      ids?: string;
+      q?: string;
+    } = {};
 
     if (mine) {
       const session = await auth.api.getSession({
@@ -34,11 +42,42 @@ export async function GET(request: Request) {
       params.authorUserId = authorUserIdParam;
     }
 
+    const categorySlug = url.searchParams.get("categorySlug")?.trim();
+    const subcategorySlug = url.searchParams.get("subcategorySlug")?.trim();
+    const cursor = url.searchParams.get("cursor")?.trim();
+    const limit = url.searchParams.get("limit")?.trim();
+    const ids = url.searchParams.get("ids")?.trim();
+    const q = url.searchParams.get("q")?.trim();
+
+    if (categorySlug) {
+      params.categorySlug = categorySlug;
+    }
+
+    if (subcategorySlug) {
+      params.subcategorySlug = subcategorySlug;
+    }
+
+    if (cursor) {
+      params.cursor = cursor;
+    }
+
+    if (limit) {
+      params.limit = limit;
+    }
+
+    if (ids) {
+      params.ids = ids;
+    }
+
+    if (q) {
+      params.q = q;
+    }
+
     const { data } = await getSourceApiClient().get<unknown>("listings", {
       params,
     });
 
-    return NextResponse.json(listingsSchema.parse(data));
+    return NextResponse.json(listingsPageSchema.parse(data));
   } catch (error) {
     console.error("[GET /api/listings]", error);
 

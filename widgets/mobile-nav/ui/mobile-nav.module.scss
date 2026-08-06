@@ -1,0 +1,78 @@
+@use "../../../shared/styles/variables" as *;
+
+.nav {
+  display: none;
+
+  @include mobile-only {
+    position: fixed;
+    z-index: 40;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: calc(#{$mobile-nav-height} + env(safe-area-inset-bottom, 0px));
+    padding: 6px 4px env(safe-area-inset-bottom, 0px);
+    border-top: 1px solid var(--border);
+    background: var(--background);
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: var(--muted-foreground);
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &[data-active] {
+    color: var(--primary);
+
+    .avatar {
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+  }
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.avatarFallback {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 500;
+}

@@ -2,7 +2,7 @@
   display: flex;
   overflow: hidden;
   flex-direction: column;
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--surface-border);
   background: var(--surface);
   box-shadow: var(--card-shadow);
@@ -10,6 +10,12 @@
   transition:
     box-shadow 0.2s ease,
     transform 0.2s ease;
+}
+
+@media (min-width: 701px) {
+  .card {
+    border-radius: 16px;
+  }
 }
 
 .mediaLink {
@@ -28,8 +34,15 @@
 .body {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  padding: 10px 8px 12px 14px;
+  gap: 6px;
+  padding: 8px 6px 10px 10px;
+}
+
+@media (min-width: 701px) {
+  .body {
+    gap: 8px;
+    padding: 10px 8px 12px 14px;
+  }
 }
 
 .meta {
@@ -51,16 +64,28 @@
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--foreground);
 }
 
+@media (min-width: 701px) {
+  .title {
+    font-size: 14px;
+  }
+}
+
 .price {
   margin: 0;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   line-height: 1.3;
   color: var(--foreground);
+}
+
+@media (min-width: 701px) {
+  .price {
+    font-size: 15px;
+  }
 }

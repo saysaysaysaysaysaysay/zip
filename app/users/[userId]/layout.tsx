@@ -25,7 +25,7 @@ export default async function UserProfileLayout({
   });
 
   if (session?.user?.id === userId) {
-    redirect(PROFILE_ROUTES.listings);
+    redirect(PROFILE_ROUTES.account);
   }
 
   const user = await getUserProfile(userId);
