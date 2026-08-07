@@ -123,7 +123,6 @@ export function MobileNav({
                 type="button"
                 className={styles.item}
                 data-active={active || undefined}
-                disabled={isPending}
                 onClick={() => handleAuthItem(item.href)}
               >
                 {showAvatar ? (
